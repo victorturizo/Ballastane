@@ -1,0 +1,54 @@
+<section class="tasks">
+  <header class="tasks__header">
+    <div>
+      <h1 class="tasks__title">Your tasks</h1>
+      <p class="tasks__subtitle">Create, track and complete your work.</p>
+    </div>
+    <button type="button" class="btn btn--primary" (click)="openCreate()">+ New task</button>
+  </header>
+
+  @if (error()) {
+    <div class="alert alert--error" role="alert">{{ error() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="state">Loading tasks…</div>
+  } @else if (isEmpty()) {
+    <div class="state state--empty">
+      <p>No tasks yet.</p>
+      <button type="button" class="btn btn--primary" (click)="openCreate()">Create your first task</button>
+    </div>
+  } @else {
+    <ul class="task-grid">
+      @for (task of tasks(); track task.id) {
+        <li class="card">
+          <div class="card__top">
+            <span [class]="statusClass(task.status)">{{ labels[task.status] }}</span>
+            <div class="card__actions">
+              <button type="button" class="icon-btn" (click)="openEdit(task)" aria-label="Edit">Edit</button>
+              <button type="button" class="icon-btn icon-btn--danger" (click)="delete(task)" aria-label="Delete">Delete</button>
+            </div>
+          </div>
+
+          <h3 class="card__title">{{ task.title }}</h3>
+
+          @if (task.description) {
+            <p class="card__desc">{{ task.description }}</p>
+          }
+
+          @if (task.dueDateUtc) {
+            <p class="card__due">Due {{ task.dueDateUtc | date: 'mediumDate' }}</p>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@if (editor().open) {
+  <app-task-form
+    [task]="editor().task"
+    [submitting]="saving()"
+    (save)="handleSave($event)"
+    (cancel)="closeEditor()" />
+}

@@ -1,0 +1,54 @@
+<div class="modal__backdrop" (click)="cancel.emit()">
+  <div class="modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+    <h2 class="modal__title">{{ isEditing() ? 'Edit task' : 'New task' }}</h2>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label class="field">
+        <span class="field__label">Title</span>
+        <input
+          type="text"
+          formControlName="title"
+          placeholder="Prepare sprint demo"
+          [class.field__input--invalid]="form.controls.title.touched && form.controls.title.invalid" />
+        @if (form.controls.title.touched && form.controls.title.errors?.['required']) {
+          <span class="field__error">Title is required.</span>
+        } @else if (form.controls.title.touched && form.controls.title.errors?.['maxlength']) {
+          <span class="field__error">Keep the title under 200 characters.</span>
+        }
+      </label>
+
+      <label class="field">
+        <span class="field__label">Description</span>
+        <textarea
+          rows="3"
+          formControlName="description"
+          placeholder="Optional details…"></textarea>
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field__label">Status</span>
+          <select formControlName="status">
+            @for (s of states; track s.value) {
+              <option [value]="s.value">{{ s.label }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Due date</span>
+          <input type="date" formControlName="dueDate" />
+        </label>
+      </div>
+
+      <div class="modal__actions">
+        <button type="button" class="btn btn--ghost" (click)="cancel.emit()" [disabled]="submitting()">
+          Cancel
+        </button>
+        <button type="submit" class="btn btn--primary" [disabled]="submitting()">
+          {{ submitting() ? 'Saving…' : (isEditing() ? 'Save changes' : 'Create task') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

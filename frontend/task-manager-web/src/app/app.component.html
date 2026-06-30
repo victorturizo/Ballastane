@@ -1,0 +1,14 @@
+<header class="topbar">
+  <a class="brand" routerLink="/tasks">Task<span>Manager</span></a>
+
+  @if (isAuthenticated()) {
+    <nav class="topbar__nav">
+      <span class="topbar__user">{{ currentUser()?.displayName }}</span>
+      <button type="button" class="btn btn--ghost" (click)="logout()">Log out</button>
+    </nav>
+  }
+</header>
+
+<main class="content">
+  <router-outlet />
+</main>
